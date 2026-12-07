@@ -18,6 +18,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top{width:100%;max-width:1000px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 6px}
 .logo{margin:0;font:400 clamp(32px,7vw,48px)/1.05 Chewy,Fredoka,cursive;color:#fff;text-shadow:0 3px 0 var(--choc),0 6px 0 #0002;letter-spacing:.5px}
+.back{color:#fff;font-weight:600;text-decoration:none;background:#0002;padding:10px 14px;border-radius:99px;white-space:nowrap}.fsbar:not([hidden])+.back{display:none}
 .fsbar{background:var(--gold);color:var(--choc);font-weight:700;border-radius:99px;padding:6px 14px;box-shadow:0 3px 0 var(--choc);white-space:nowrap}
 .stage{width:100%;max-width:1000px;display:grid;gap:14px;padding:0 12px 18px;justify-items:center;grid-template-columns:minmax(0,1fr)}
 .tray{width:min(100%,560px,calc(100svh - 280px));min-width:290px;aspect-ratio:1;padding:10px;background:linear-gradient(var(--choc2),var(--choc));border-radius:24px;box-shadow:0 0 0 4px #fff3,0 14px 30px #0005,inset 0 2px 0 #fff2;position:relative;transition:box-shadow .4s}
@@ -108,7 +109,7 @@ td svg{width:34px;height:34px;vertical-align:middle}
 <symbol id="spinI" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="#3b1a12" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 3.5v4.8h-4.8" fill="none" stroke="#3b1a12" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
-<header class="top"><h1 class="logo">Sweet Bozana</h1><div class="fsbar" id="fsbar" hidden></div></header>
+<header class="top"><h1 class="logo">Sweet Bozana</h1><div class="fsbar" id="fsbar" hidden></div><a class="back" href="../">All games</a></header>
 <main class="stage">
   <div class="tray" id="tray"><div class="board" id="board" aria-label="7 by 7 candy grid"></div></div>
   <section class="deck" aria-label="Controls">
