@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candy Mines</title>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, tense, sugary
+   IDEA: a tray of foil-wrapped chocolates, some hiding sour bombs
+   PICTURE: the 5x5 tray of wrapped sweets you tap open
+   COLOUR and TYPE: strawberry ground, chocolate deck, cream tray, mint cash-out; Chewy + Fredoka
+   LAYOUT: title strip, tray, deck below; deck beside on wide screens */
+:root{--bg:#ff5c93;--choc:#3b1a12;--cream:#fff4e4;--mint:#29d3a8;--gold:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;background:var(--bg);background-image:radial-gradient(circle,#fff6 0 3px,transparent 4px);background-size:90px 90px;color:#fff;font:16px/1.4 Fredoka,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+h1{margin:0;font:400 clamp(30px,7vw,44px)/1 Chewy,cursive;text-shadow:0 3px 0 var(--choc)}
+.back{color:#fff;font-weight:600;text-decoration:none;background:#0002;padding:10px 14px;border-radius:99px}
+.stage{width:100%;max-width:960px;display:grid;gap:14px;padding:0 12px 18px;justify-items:center}
+.tray{width:min(100%,480px,calc(100svh - 300px));min-width:280px;aspect-ratio:1;padding:10px;background:linear-gradient(#5a2a1c,var(--choc));border-radius:24px;box-shadow:0 14px 30px #0005}
+.grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;padding:8px;background:var(--cream);border-radius:16px}
+.t{min-height:0;padding:0;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 35% 30%,#ffd9e6,#ff7aa8);box-shadow:0 4px 0 #c43b6b;display:grid;place-items:center;transition:transform .12s}
+.t:not(:disabled):hover{transform:translateY(-2px)}.t:disabled{cursor:default}
+.t svg{width:70%;height:70%}
+.t.open{background:#fff;box-shadow:inset 0 0 0 2px #ffd0de;animation:flip .25s}
+.t.bomb{background:#3b1a12;box-shadow:none}.t.dim{opacity:.45}
+@keyframes flip{from{transform:scale(.6)}}
+.deck{width:min(100%,480px);background:var(--choc);border-radius:22px;padding:12px;display:grid;gap:10px}
+.m{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m div{background:#ffffff14;border-radius:14px;padding:6px 12px}
+.m span,.ctl span{display:block;font-size:13px;opacity:.75}.m b{font-size:22px;white-space:nowrap}#mult{color:var(--gold)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;background:#ffffff14;border-radius:14px;padding:4px}
+.step button{height:44px;border-radius:12px;background:#ffffff1f;font-size:22px;font-weight:700}.step button:disabled{opacity:.35}
+.go{min-height:56px;border-radius:16px;background:var(--mint);color:var(--choc);font-weight:700;font-size:20px;box-shadow:0 4px 0 #0b6e55}
+.go.cash{background:var(--gold);box-shadow:0 4px 0 #b07a00}.go:disabled{opacity:.5}
+.msg{text-align:center;min-height:22px;color:#ffe9f1}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:#fff9}
+.foot button{background:none;text-decoration:underline;min-height:44px;font-size:14px;color:#fff}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 320px;align-items:center}.tray{width:min(100%,560px,calc(100svh - 110px))}.deck{width:100%}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="gem" viewBox="0 0 100 100"><path d="M50 84C20 64 8 46 16 31C24 16 44 18 50 33C56 18 76 16 84 31C92 46 80 64 50 84Z" fill="#ff3f7f" stroke="#c0124f" stroke-width="3"/><ellipse cx="30" cy="34" rx="9" ry="5" fill="#fff" opacity=".6" transform="rotate(-35 30 34)"/></symbol>
+<symbol id="bomb" viewBox="0 0 100 100"><circle cx="50" cy="58" r="30" fill="#7ad83a" stroke="#2f7a12" stroke-width="3"/><path d="M50 28Q52 14 64 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="9" r="5" fill="#ffc93c"/><circle cx="40" cy="54" r="4" fill="#2f7a12"/><circle cx="60" cy="54" r="4" fill="#2f7a12"/><path d="M38 70Q50 62 62 70" fill="none" stroke="#2f7a12" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="wrap" viewBox="0 0 100 100"><path d="M30 50L10 34Q14 50 10 66Z M70 50L90 34Q86 50 90 66Z" fill="#fff4e4" opacity=".9"/><ellipse cx="50" cy="50" rx="24" ry="20" fill="#fff" opacity=".35"/></symbol>
+</defs></svg>
+<header class="top"><h1>Candy Mines</h1><a class="back" href="../">All games</a></header>
+<main class="stage">
+<div class="tray"><div class="grid" id="grid"></div></div>
+<section class="deck">
+ <div class="m"><div><span>Balance</span><b id="bal"></b></div><div><span>Multiplier</span><b id="mult">1.00×</b></div></div>
+ <div class="msg" id="msg">Pick a bet and how many sour bombs, then tap sweets open.</div>
+ <div class="ctl"><div class="step"><button id="bm" aria-label="Lower bet">−</button><div><span>Bet</span><b id="bet"></b></div><button id="bp" aria-label="Raise bet">+</button></div>
+ <div class="step"><button id="mm" aria-label="Fewer bombs">−</button><div><span>Bombs</span><b id="mines"></b></div><button id="mp" aria-label="More bombs">+</button></div></div>
+ <button class="go" id="go">Start</button>
+ <div class="foot"><button id="reset">Reset credits</button><span>Play credits only. No real money.</span></div>
+</section></main>
+<script>
+{
+const $=id=>document.getElementById(id),BETS=[.2,.4,.6,1,2,4,10,20,50,100],START=1000,EDGE=.97;
+const st={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let bal=st.get('sbz_bal',START),betI=st.get('cm_bet',3),mines=st.get('cm_mines',3),play=null;if(!(bal>=0))bal=START;
+const grid=$('grid'),tiles=[];
+for(let i=0;i<25;i++){const b=document.createElement('button');b.className='t';b.setAttribute('aria-label','Sweet '+(i+1));b.innerHTML='<svg><use href="#wrap"/></svg>';b.onclick=()=>pick(i);grid.appendChild(b);tiles.push(b)}
+const multFor=k=>{let m=1;for(let i=0;i<k;i++)m*=(25-i)/(25-mines-i);return k?m*EDGE:1};
+function save(){st.set('sbz_bal',Math.round(bal*100)/100)}
+function ui(){const bet=BETS[betI];$('bal').textContent=fmt(bal);$('bet').textContent=fmt(bet);$('mines').textContent=mines;
+ $('mult').textContent=(play?multFor(play.k):1).toFixed(2)+'×';const lock=!!play;$('bm').disabled=lock||!betI;$('bp').disabled=lock||betI==BETS.length-1;$('mm').disabled=lock||mines<=1;$('mp').disabled=lock||mines>=24;
+ const go=$('go');if(play){go.className='go cash';go.textContent=play.k?`Cash out ${fmt(bet*multFor(play.k))}`:'Tap a sweet';go.disabled=!play.k}else{go.className='go';go.textContent='Start';go.disabled=false}
+ tiles.forEach(t=>t.disabled=!play||t.classList.contains('open'))}
+function reset(){tiles.forEach(t=>{t.className='t';t.innerHTML='<svg><use href="#wrap"/></svg>'})}
+function start(){const bet=BETS[betI];if(bal<bet-1e-9){$('msg').textContent='Not enough credits. Lower the bet or reset credits.';return}
+ bal-=bet;save();const s=new Set();while(s.size<mines)s.add(Math.floor(Math.random()*25));play={bombs:s,k:0};reset();$('msg').textContent=`Next sweet pays ${multFor(1).toFixed(2)}×.`;ui()}
+function reveal(hit){tiles.forEach((t,i)=>{if(t.classList.contains('open'))return;const b=play.bombs.has(i);t.className='t open'+(b?' bomb':'')+(i===hit?'':' dim');t.innerHTML=`<svg><use href="#${b?'bomb':'gem'}"/></svg>`})}
+function pick(i){if(!play||tiles[i].classList.contains('open'))return;
+ if(play.bombs.has(i)){reveal(i);tiles[i].classList.remove('dim');$('msg').textContent='Sour bomb! The round is lost.';play=null;ui();return}
+ play.k++;tiles[i].className='t open';tiles[i].innerHTML='<svg><use href="#gem"/></svg>';
+ if(play.k===25-mines){cash();return}$('msg').textContent=`Next sweet pays ${multFor(play.k+1).toFixed(2)}×.`;ui()}
+function cash(){const w=BETS[betI]*multFor(play.k);bal+=w;save();reveal(-1);$('msg').textContent=`You cashed out ${fmt(w)}!`;play=null;ui()}
+$('go').onclick=()=>play?cash():start();
+$('bm').onclick=()=>{betI--;st.set('cm_bet',betI);ui()};$('bp').onclick=()=>{betI++;st.set('cm_bet',betI);ui()};
+$('mm').onclick=()=>{mines--;st.set('cm_mines',mines);ui()};$('mp').onclick=()=>{mines++;st.set('cm_mines',mines);ui()};
+$('reset').onclick=()=>{if(play)return;bal=START;save();$('msg').textContent='Credits topped up to 1,000.';ui()};
+ui();
+}
+</script>
+</body></html>

@@ -1,5 +1,11 @@
-# Sweet Bozana
+# Bozana Arcade
 
-A candy cluster slot game played with pretend credits only. No real money, no purchases.
+Static game site for Cloudflare Pages (no build command, output directory `/`).
 
-One static file: `index.html`. Deploy on Cloudflare Pages with no build command and output directory `/`.
+- `/` game menu
+- `/sweet-bozana/` candy cluster slot
+- `/mines/` Candy Mines
+- `/metro-dash/` endless runner
+- Crossy Degen lives at https://crossydegen.pages.dev/
+
+All games use pretend credits only. No real money.
