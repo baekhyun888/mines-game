@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mines</title>
+<style>
+  :root{
+    --bg:#0b0f17;
+    --panel:#141a26;
+    --panel-2:#1c2433;
+    --tile:#273348;
+    --tile-hi:#31405a;
+    --accent:#19d27c;
+    --accent-dim:#0f9b5a;
+    --danger:#ff4d5e;
+    --gold:#ffcf4d;
+    --text:#e8eef7;
+    --muted:#8595ad;
+    --line:#2a3345;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 800px at 50% -10%,#16203200,#0b0f17),var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .app{
+    width:100%;
+    max-width:900px;
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:18px;
+  }
+  @media(max-width:760px){
+    .app{grid-template-columns:1fr}
+  }
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:20px;
+  }
+  h1{
+    font-size:22px;
+    letter-spacing:.5px;
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:4px;
+  }
+  h1 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .sub{color:var(--muted);font-size:12.5px;margin-bottom:18px;line-height:1.5}
+  .balance{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:16px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .balance .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .balance .val{font-size:20px;font-weight:700;color:var(--gold)}
+  .row{margin-bottom:14px}
+  .row label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.8px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{
+    flex:1;min-width:0;
+    background:var(--tile);border:1px solid var(--line);color:var(--text);
+    padding:9px 0;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;
+    transition:.12s;
+  }
+  .seg button:hover{background:var(--tile-hi)}
+  .seg button.on{background:var(--accent);border-color:var(--accent);color:#04120b}
+  input[type=number]{
+    width:100%;background:var(--tile);border:1px solid var(--line);color:var(--text);
+    padding:10px 12px;border-radius:9px;font-size:15px;font-weight:600;
+  }
+  .btn{
+    width:100%;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:800;
+    cursor:pointer;transition:.12s;letter-spacing:.5px;
+  }
+  .btn-play{background:linear-gradient(180deg,var(--accent),var(--accent-dim));color:#04120b}
+  .btn-play:hover{filter:brightness(1.08)}
+  .btn-cash{background:linear-gradient(180deg,var(--gold),#e0a92f);color:#2a1c00}
+  .btn-cash:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+  .stat .lbl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+  .stat .val{font-size:18px;font-weight:700;margin-top:3px}
+  .stat .val.green{color:var(--accent)}
+  .stat .val.gold{color:var(--gold)}
+  .board-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .board{
+    display:grid;gap:10px;width:100%;max-width:440px;aspect-ratio:1/1;
+  }
+  .tile{
+    position:relative;
+    background:linear-gradient(180deg,var(--tile-hi),var(--tile));
+    border:1px solid var(--line);
+    border-radius:13px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:28px;
+    transition:transform .08s,background .15s,box-shadow .15s;
+    user-select:none;
+  }
+  .tile:hover:not(.revealed){transform:translateY(-2px);box-shadow:0 6px 16px #0006;background:linear-gradient(180deg,#3a4c6b,#31405a)}
+  .tile.revealed{cursor:default}
+  .tile.gem{background:radial-gradient(circle at 50% 40%,#1b5f3f,#113a28);border-color:var(--accent-dim)}
+  .tile.mine{background:radial-gradient(circle at 50% 40%,#5f1b24,#3a1116);border-color:var(--danger)}
+  .tile.pop{animation:pop .22s ease}
+  @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .tile.dim{opacity:.45}
+  .msg{
+    text-align:center;margin-top:16px;min-height:24px;font-size:15px;font-weight:700;
+  }
+  .msg.win{color:var(--accent)}
+  .msg.lose{color:var(--danger)}
+  .msg.info{color:var(--muted);font-weight:500;font-size:13px}
+  .foot{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;line-height:1.6}
+  .chips{display:flex;gap:6px;margin-top:8px}
+  .chips button{flex:1;background:var(--tile);border:1px solid var(--line);color:var(--muted);
+    padding:7px 0;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
+  .chips button:hover{background:var(--tile-hi);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Controls -->
+  <div class="card">
+    <h1><span class="dot"></span>Mines</h1>
+    <div class="sub">Reveal gems to climb the multiplier. Hit a mine and you lose the bet. Cash out whenever you like. Play money — every tile is pure chance.</div>
+
+    <div class="balance">
+      <span class="lbl">Balance</span>
+      <span class="val" id="balance">$1,000.00</span>
+    </div>
+
+    <div class="row">
+      <label>Grid size</label>
+      <div class="seg" id="sizeSeg">
+        <button data-size="3">3×3</button>
+        <button data-size="4" class="on">4×4</button>
+        <button data-size="5">5×5</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Mines (<span id="mineMax">1–8</span>)</label>
+      <div class="seg" id="mineSeg"></div>
+    </div>
+
+    <div class="row">
+      <label>Bet amount</label>
+      <input type="number" id="bet" value="10" min="1" step="1">
+      <div class="chips">
+        <button data-mult="0.5">½</button>
+        <button data-mult="2">2×</button>
+        <button data-mult="0">Max</button>
+      </div>
+    </div>
+
+    <button class="btn btn-play" id="playBtn">Start game</button>
+    <button class="btn btn-cash" id="cashBtn" style="display:none">Cash out</button>
+
+    <div class="foot">Fair payout shown (no house edge). On a real site a cut is skimmed each round, so the long-run result is a loss. This is a demo of the odds.</div>
+  </div>
+
+  <!-- Board -->
+  <div class="card board-wrap">
+    <div class="stats" style="width:100%">
+      <div class="stat">
+        <div class="lbl">Multiplier</div>
+        <div class="val green" id="mult">1.00×</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Cash out value</div>
+        <div class="val gold" id="profit">$0.00</div>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="msg info" id="msg">Pick your settings and start a game.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var balance = 1000;
+  var size = 4;
+  var mines = 1;
+  var bet = 10;
+  var inRound = false;
+  var mineSet = {};      // index -> true
+  var revealed = 0;      // safe tiles revealed
+  var safeTotal = 0;     // total safe tiles
+
+  var $ = function(id){return document.getElementById(id);};
+  var fmt = function(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
+
+  // --- multiplier math (fair, no house edge) ---
+  // After revealing k safe tiles out of T total with M mines:
+  // probability of reaching here = product of (safe_remaining / total_remaining)
+  // fair multiplier = 1 / probability
+  function multiplierAfter(k){
+    var T = size*size;
+    var p = 1;
+    for(var i=0;i<k;i++){
+      var safeLeft = (T - mines) - i;
+      var totalLeft = T - i;
+      p *= safeLeft/totalLeft;
+    }
+    return 1/p;
+  }
+
+  function currentMult(){ return multiplierAfter(revealed); }
+
+  // --- rendering controls ---
+  function buildMineSeg(){
+    var seg = $('mineSeg');
+    seg.innerHTML='';
+    var max = size*size - 1;
+    $('mineMax').textContent = '1–'+max;
+    if(mines>max) mines=max;
+    for(var m=1;m<=max;m++){
+      (function(m){
+        var b=document.createElement('button');
+        b.textContent=m;
+        if(m===mines) b.className='on';
+        b.onclick=function(){ if(inRound) return; mines=m; buildMineSeg(); updateHud(); };
+        seg.appendChild(b);
+      })(m);
+    }
+  }
+
+  function buildBoard(){
+    var board=$('board');
+    board.style.gridTemplateColumns='repeat('+size+',1fr)';
+    board.innerHTML='';
+    for(var i=0;i<size*size;i++){
+      (function(i){
+        var t=document.createElement('div');
+        t.className='tile';
+        t.dataset.i=i;
+        t.onclick=function(){ onTile(i,t); };
+        board.appendChild(t);
+      })(i);
+    }
+  }
+
+  function updateHud(){
+    $('balance').textContent=fmt(balance);
+    var mult=inRound?currentMult():1;
+    $('mult').textContent=mult.toFixed(2)+'×';
+    $('profit').textContent=inRound?fmt(bet*currentMult()):'$0.00';
+  }
+
+  // --- game flow ---
+  function startGame(){
+    bet=Math.floor(Number($('bet').value)||0);
+    if(bet<1){ setMsg('Enter a bet of at least $1.','lose'); return; }
+    if(bet>balance){ setMsg('Not enough balance.','lose'); return; }
+
+    balance-=bet;
+    inRound=true;
+    revealed=0;
+    safeTotal=size*size-mines;
+    mineSet={};
+    // place mines
+    var spots=[];
+    for(var i=0;i<size*size;i++) spots.push(i);
+    for(var m=0;m<mines;m++){
+      var idx=Math.floor(Math.random()*spots.length);
+      mineSet[spots[idx]]=true;
+      spots.splice(idx,1);
+    }
+    buildBoard();
+    $('playBtn').style.display='none';
+    $('cashBtn').style.display='block';
+    $('cashBtn').disabled=true; // can't cash before first reveal
+    lockControls(true);
+    setMsg('Click a tile. '+mines+(mines===1?' mine':' mines')+' hidden.','info');
+    updateHud();
+  }
+
+  function onTile(i,t){
+    if(!inRound || t.classList.contains('revealed')) return;
+    t.classList.add('revealed','pop');
+
+    if(mineSet[i]){
+      // boom
+      t.classList.add('mine');
+      t.textContent='💣';
+      endRound(false);
+      return;
+    }
+    // gem
+    t.classList.add('gem');
+    t.textContent='💎';
+    revealed++;
+    $('cashBtn').disabled=false;
+    if(revealed===safeTotal){
+      // cleared everything
+      cashOut(true);
+      return;
+    }
+    setMsg('Safe! '+revealed+' / '+safeTotal+' gems. Keep going or cash out.','win');
+    updateHud();
+  }
+
+  function cashOut(cleared){
+    if(!inRound) return;
+    var win=bet*currentMult();
+    balance+=win;
+    revealAll();
+    inRound=false;
+    $('playBtn').style.display='block';
+    $('cashBtn').style.display='none';
+    lockControls(false);
+    setMsg((cleared?'Cleared the board! ':'Cashed out ')+currentMult().toFixed(2)+'× → '+fmt(win),'win');
+    updateHud();
+  }
+
+  function endRound(won){
+    inRound=false;
+    revealAll();
+    $('playBtn').style.display='block';
+    $('cashBtn').style.display='none';
+    lockControls(false);
+    setMsg('Boom. Lost '+fmt(bet)+'. Balance '+fmt(balance)+'.','lose');
+    if(balance<1){ balance=1000; setMsg('Busted — balance topped back up to $1,000. Try again.','info'); }
+    updateHud();
+  }
+
+  function revealAll(){
+    var tiles=$('board').children;
+    for(var i=0;i<tiles.length;i++){
+      var t=tiles[i];
+      if(t.classList.contains('revealed')) continue;
+      t.classList.add('revealed','dim');
+      if(mineSet[i]){ t.classList.add('mine'); t.textContent='💣'; }
+      else { t.classList.add('gem'); t.textContent='💎'; }
+    }
+  }
+
+  function lockControls(lock){ 
+    var segs=document.querySelectorAll('#sizeSeg button, #mineSeg button');
+    segs.forEach(function(b){ b.style.pointerEvents=lock?'none':'auto'; b.style.opacity=lock?'.5':'1'; });
+    $('bet').disabled=lock;
+  }
+
+  function setMsg(txt,cls){ var m=$('msg'); m.textContent=txt; m.className='msg '+(cls||'info'); }
+
+  // --- wire up ---
+  $('sizeSeg').addEventListener('click',function(e){
+    if(inRound) return;
+    var b=e.target.closest('button'); if(!b) return;
+    size=Number(b.dataset.size);
+    document.querySelectorAll('#sizeSeg button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    mines=Math.min(mines,size*size-1);
+    buildMineSeg(); buildBoard(); updateHud();
+  });
+
+  $('playBtn').onclick=startGame;
+  $('cashBtn').onclick=function(){ cashOut(false); };
+
+  document.querySelectorAll('.chips button').forEach(function(b){
+    b.onclick=function(){
+      if(inRound) return;
+      var mult=Number(b.dataset.mult);
+      var cur=Number($('bet').value)||0;
+      if(mult===0){ $('bet').value=Math.floor(balance); }
+      else { $('bet').value=Math.max(1,Math.floor(cur*mult)); }
+    };
+  });
+
+  buildMineSeg();
+  buildBoard();
+  updateHud();
+})();
+</script>
+</body>
+</html>
