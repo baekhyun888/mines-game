@@ -85,7 +85,8 @@ const MAT={
 };
 const VEH={
  car:{name:'gummy car',r:.34,base:1.5,ht:.55,mw:1.1,mb:1.0,speed:3.2,acc:9},
- truck:{name:'fudge truck',r:.44,base:2.4,ht:.95,mw:2.6,mb:3.2,speed:2.6,acc:7}
+ truck:{name:'fudge truck',r:.44,base:2.4,ht:.95,mw:2.6,mb:3.2,speed:2.6,acc:7},
+ bus:{name:'bubblegum bus',r:.42,base:3.2,ht:1.05,mw:3.4,mb:3.6,speed:2.4,acc:7}
 };
 // rock: {x0,x1,y} solid block from y down. anchors: [x,y]
 const LEVELS=[
@@ -104,7 +105,23 @@ const LEVELS=[
  {name:'Cocoa Canyon',w:26,h:15,water:13,left:{x:5,y:6},right:{x:21,y:6},anchors:[[5,6],[21,6],[5,9],[21,9],[5,11],[21,11]],veh:'car',budget:14500,
   tip:'A long gap with deep pins. An arch from below pushes the road up.'},
  {name:'Grand Gumdrop',w:28,h:14,water:11.5,left:{x:4,y:7},right:{x:24,y:7},rocks:[{x0:13,x1:15,y:10}],anchors:[[4,7],[24,7],[4,9],[24,9],[13,10],[15,10],[2,2],[26,2]],veh:'truck',budget:21000,
-  tip:'The final crossing: a long gap and the heavy truck. Use everything.'}
+  tip:'The final crossing: a long gap and the heavy truck. Use everything.'},
+ {name:'Marshmallow Marsh',w:24,h:12,water:8.3,left:{x:6,y:7},right:{x:18,y:7},anchors:[[6,7],[18,7],[4,3],[20,3]],veh:'car',budget:6500,
+  tip:'The river is high. No room underneath, so build up.'},
+ {name:'Toffee Drop',w:24,h:13,water:11.5,left:{x:6,y:5},right:{x:18,y:8},anchors:[[6,5],[18,8],[6,7],[18,10]],veh:'car',budget:9500,
+  tip:'Downhill all the way. Keep the slope gentle so the car does not run away.'},
+ {name:'Twin Gumdrops',w:28,h:13,water:10.5,left:{x:3,y:7},right:{x:25,y:7},rocks:[{x0:9,x1:10,y:9},{x0:18,x1:19,y:9}],anchors:[[3,7],[25,7],[3,9],[25,9],[9,9],[10,9],[18,9],[19,9]],veh:'car',budget:8500,
+  tip:'Two rocks, a long way across. Use them both.'},
+ {name:'Bus Stop',w:22,h:13,water:10.5,left:{x:5,y:7},right:{x:17,y:7},anchors:[[5,7],[17,7],[5,9],[17,9]],veh:'bus',budget:10000,
+  tip:'The bubblegum bus is long and heavy. Spread its weight.'},
+ {name:'Cotton Candy Gorge',w:26,h:14,water:12,left:{x:4,y:7},right:{x:22,y:7},anchors:[[4,7],[22,7],[2,1],[24,1]],veh:'car',budget:16500,
+  tip:'A deep gorge with only towers to hang from. Ropes can reach only 8 m.'},
+ {name:'Rocky Road',w:28,h:13,water:11,left:{x:4,y:8},right:{x:24,y:5},rocks:[{x0:13,x1:15,y:9}],anchors:[[4,8],[24,5],[4,10],[24,7],[13,9],[15,9]],veh:'truck',budget:18500,
+  tip:'Uphill all the way with the truck, and one rock to lean on.'},
+ {name:'Licorice Lagoon',w:30,h:13,water:10.5,left:{x:3,y:7},right:{x:27,y:7},rocks:[{x0:10,x1:11,y:9},{x0:19,x1:20,y:9}],anchors:[[3,7],[27,7],[10,9],[11,9],[19,9],[20,9],[1,1],[29,1]],veh:'bus',budget:25000,
+  tip:'The bus across a wide lagoon. Towers, rocks and rope: you will need them all.'},
+ {name:'Sugar Summit',w:32,h:14,water:12,left:{x:3,y:9},right:{x:29,y:5},rocks:[{x0:15,x1:17,y:10}],anchors:[[3,9],[29,5],[3,11],[29,7],[15,10],[17,10],[1,3],[31,1]],veh:'bus',budget:31500,
+  tip:'The last climb. A huge uphill gap with the bus. Good luck!'}
 ];
 function rectsOf(L){const r=[{x0:-60,x1:L.left.x,y:L.left.y},{x0:L.right.x,x1:L.w+60,y:L.right.y}];for(const k of L.rocks||[])r.push(k);return r}
 function inRect(r,x,y,e){return x>r.x0-e&&x<r.x1+e&&y>r.y-e}
@@ -165,6 +182,7 @@ const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SAVE='sugarspans_v1';
 const save=store.get(SAVE,{unlocked:1,best:{},designs:{}});
+for(const k in save.best)save.unlocked=Math.max(save.unlocked,Math.min(LEVELS.length,+k+2));
 let cam={z:1,cx:0,cy:0},li=0,L=LEVELS[0],design={nodes:{},edges:[]},hist=[],mat='road',erase=false,stressOn=false,mode='build',sim=null,pending=null,drag=null,hover=null,view={s:20,ox:0,oy:0},crumbs=[],last=0,acc=0,resultShown=false;
 
 // materials toolbar
@@ -191,7 +209,7 @@ function syncBar(){
 let tipT=0;function tip(t,keep){const el=$('tip');el.textContent=t;el.style.opacity=1;clearTimeout(tipT);if(!keep)tipT=setTimeout(()=>el.style.opacity=0,5000)}
 
 function loadLevel(i){li=i;L=LEVELS[i];design=JSON.parse(JSON.stringify(save.designs[i]||{nodes:{},edges:[]}));hist=[];mode='build';sim=null;pending=null;erase=false;crumbs=[];cam.z=1;
- $('lvl').textContent=`Level ${i+1}: ${L.name}`+(L.veh==='truck'?' · truck':'');$('levels').hidden=true;$('result').hidden=true;resize();syncBar();const r=cv.getBoundingClientRect();tip(L.tip+(r.width<560?' Pinch to zoom in.':''))}
+ $('lvl').textContent=`Level ${i+1}: ${L.name}`+(L.veh!=='car'?' · '+({truck:'truck',bus:'bus'})[L.veh]:'');$('levels').hidden=true;$('result').hidden=true;resize();syncBar();const r=cv.getBoundingClientRect();tip(L.tip+(r.width<560?' Pinch to zoom in.':''))}
 function pushHist(){hist.push(JSON.parse(JSON.stringify(design)));if(hist.length>80)hist.shift()}
 function afterEdit(){prune();save.designs[li]=design;store.set(SAVE,save);syncBar()}
 function prune(){const used=new Set();for(const e of design.edges){used.add(e.a);used.add(e.b)}for(const k of Object.keys(design.nodes))if(!used.has(k))delete design.nodes[k]}
@@ -338,6 +356,9 @@ function drawCar(S){const V=VEH[L.veh],s=view.s;let A,B,C,D,sp=[0,0];
   cx.fillStyle='#d8f6ff';cx.beginPath();cx.moveTo(-hb*.35,-V.ht*s-r*.25);cx.quadraticCurveTo(-hb*.15,-V.ht*s-r*1.2,hb*.3,-V.ht*s-r*1.1);cx.quadraticCurveTo(hb*.55,-V.ht*s-r*.9,hb*.6,-V.ht*s-r*.25);cx.fill();
   cx.fillStyle='#fff';cx.globalAlpha=.6;rr(-hb-r*.6,-V.ht*s,r*1.6,r*.3,r*.15);cx.fill();cx.globalAlpha=1;
   cx.fillStyle='#3b1a12';cx.beginPath();cx.arc(hb*.2,-V.ht*s+r*.05,r*.13,0,7);cx.arc(hb*.55,-V.ht*s+r*.05,r*.13,0,7);cx.fill()}
+ else if(L.veh==='bus'){const H=V.ht*s+r*1.3,X=-hb-r*1.2,Wd=V.base*s+r*2.4;cx.fillStyle='#ff7aa8';cx.strokeStyle='#c0124f';cx.lineWidth=2;rr(X,-H,Wd,H+r*.4,r*.5);cx.fill();cx.stroke();
+  cx.fillStyle='#d8f6ff';const n=5,gw=(Wd-r*1.2)/n;for(let i=0;i<n;i++){rr(X+r*.6+i*gw,-H+r*.35,gw-r*.3,H*.38,r*.2);cx.fill()}
+  cx.fillStyle='#fff';rr(X+r*.4,-H*.38,Wd-r*.8,r*.22,r*.1);cx.fill();cx.fillStyle='#ffc93c';cx.beginPath();cx.arc(X+Wd-r*.25,-r*.3,r*.22,0,7);cx.fill()}
  else{cx.fillStyle='#ff8414';cx.strokeStyle='#a84d00';cx.lineWidth=2;rr(hb*.25,-V.ht*s-r*.8,hb*.95,V.ht*s+r*.9,r*.4);cx.fill();cx.stroke();
   cx.fillStyle='#d8f6ff';rr(hb*.55,-V.ht*s-r*.5,hb*.5,r*.9,r*.2);cx.fill();
   cx.fillStyle='#6b3422';cx.strokeStyle='#3b1a12';rr(-hb-r*.9,-V.ht*s-r*1.1,hb*1.2+r*.9,V.ht*s+r*1.2,r*.25);cx.fill();cx.stroke();
