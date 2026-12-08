@@ -9,23 +9,23 @@
    PICTURE: the 5x5 tray of wrapped sweets you tap open
    COLOUR and TYPE: strawberry ground, chocolate deck, cream tray, mint cash-out; Chewy + Fredoka
    LAYOUT: title strip, tray, deck below; deck beside on wide screens */
-:root{--bg:#ff5c93;--choc:#3b1a12;--cream:#fff4e4;--mint:#29d3a8;--gold:#ffc93c}
+:root{--bg:#0a0a0f;--choc:#101016;--cream:#15151d;--mint:#29d3a8;--gold:#ffc93c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100svh;background:var(--bg);background-image:radial-gradient(circle,#fff6 0 3px,transparent 4px);background-size:90px 90px;color:#fff;font:16px/1.4 Fredoka,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100svh;background:var(--bg);background-image:radial-gradient(ellipse 80% 50% at 50% -10%,#29d3a826,transparent 70%),linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:auto,40px 40px,40px 40px;background-attachment:fixed;color:#fff;font:16px/1.4 Fredoka,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
-h1{margin:0;font:400 clamp(30px,7vw,44px)/1 Chewy,cursive;text-shadow:0 3px 0 var(--choc)}
-.back{color:#fff;font-weight:600;text-decoration:none;background:#0002;padding:10px 14px;border-radius:99px}
+h1{margin:0;font:400 clamp(30px,7vw,44px)/1 Chewy,cursive;text-shadow:0 0 20px #29d3a866,0 3px 0 #000}
+.back{color:#fff;font-weight:600;text-decoration:none;background:#ffffff14;border:1px solid #ffffff1f;padding:10px 14px;border-radius:99px}
 .stage{width:100%;max-width:960px;display:grid;gap:14px;padding:0 12px 18px;justify-items:center}
-.tray{width:min(100%,480px,calc(100svh - 300px));min-width:280px;aspect-ratio:1;padding:10px;background:linear-gradient(#5a2a1c,var(--choc));border-radius:24px;box-shadow:0 14px 30px #0005}
+.tray{width:min(100%,480px,calc(100svh - 300px));min-width:280px;aspect-ratio:1;padding:10px;background:linear-gradient(#23232e,var(--choc));border:1px solid #ffffff14;border-radius:24px;box-shadow:0 14px 40px #000a}
 .grid{width:100%;height:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;padding:8px;background:var(--cream);border-radius:16px}
-.t{min-height:0;padding:0;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 35% 30%,#ffd9e6,#ff7aa8);box-shadow:0 4px 0 #c43b6b;display:grid;place-items:center;transition:transform .12s}
+.t{min-height:0;padding:0;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 35% 30%,#4a5068,#262a3a);box-shadow:0 4px 0 #0b0c12,inset 0 1px 0 #ffffff1f;display:grid;place-items:center;transition:transform .12s}
 .t:not(:disabled):hover{transform:translateY(-2px)}.t:disabled{cursor:default}
 .t svg{width:70%;height:70%}
-.t.open{background:#fff;box-shadow:inset 0 0 0 2px #ffd0de;animation:flip .25s}
-.t.bomb{background:#3b1a12;box-shadow:none}.t.dim{opacity:.45}
+.t.open{background:#1d2130;box-shadow:inset 0 0 0 2px #29d3a8,0 0 14px #29d3a844;animation:flip .25s}
+.t.bomb{background:#2a0d12;box-shadow:inset 0 0 0 2px #ff4d5e,0 0 16px #ff4d5e66}.t.dim{opacity:.45}
 @keyframes flip{from{transform:scale(.6)}}
-.deck{width:min(100%,480px);background:var(--choc);border-radius:22px;padding:12px;display:grid;gap:10px}
+.deck{width:min(100%,480px);background:var(--cream);border:1px solid #ffffff14;border-radius:22px;padding:12px;display:grid;gap:10px}
 .m{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m div{background:#ffffff14;border-radius:14px;padding:6px 12px}
 .m span,.ctl span{display:block;font-size:13px;opacity:.75}.m b{font-size:22px;white-space:nowrap}#mult{color:var(--gold)}
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -33,7 +33,7 @@ h1{margin:0;font:400 clamp(30px,7vw,44px)/1 Chewy,cursive;text-shadow:0 3px 0 va
 .step button{height:44px;border-radius:12px;background:#ffffff1f;font-size:22px;font-weight:700}.step button:disabled{opacity:.35}
 .go{min-height:56px;border-radius:16px;background:var(--mint);color:var(--choc);font-weight:700;font-size:20px;box-shadow:0 4px 0 #0b6e55}
 .go.cash{background:var(--gold);box-shadow:0 4px 0 #b07a00}.go:disabled{opacity:.5}
-.msg{text-align:center;min-height:22px;color:#ffe9f1}
+.msg{text-align:center;min-height:22px;color:#b8bdd0}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:#fff9}
 .foot button{background:none;text-decoration:underline;min-height:44px;font-size:14px;color:#fff}
 @media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 320px;align-items:center}.tray{width:min(100%,560px,calc(100svh - 110px))}.deck{width:100%}}
